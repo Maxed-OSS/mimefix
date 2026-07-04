@@ -1,0 +1,25 @@
+# MimeFix
+
+> Swift library that re-derives a useful content type for uploaded documents.
+> Fixes the application/octet-stream problem deterministically: keep a specific
+> reported type, otherwise derive from magic bytes (preferred) or the filename
+> extension, else fall back to octet-stream with an honest not-inline-renderable
+> flag. Zero dependencies, no network.
+
+Install: `.package(url: "https://github.com/maxed-oss/mimefix.git", from: "0.1.0")`, target dependency `"MimeFix"`.
+
+## API
+
+- `MimeFix.normalize(reported:filename:magicBytes:)` -> Result{contentType, changed, renderableInline}.
+- `MimeFix.contentType(forExtension:)`, `MimeFix.contentType(forMagicBytes:)` : direct lookups.
+
+## Rules
+
+- Trustworthy reported types are never second-guessed; charset params ignored.
+- Magic bytes beat a lying extension; ZIP-container Office types (.docx/.xlsx/.pptx) resolve by extension.
+- Unknown input: octet-stream + renderableInline=false (valid type, clear signal, no guessing).
+
+## Agent notes
+
+- Deterministic table-driven decisions; adding a format is a one-line change to Tables.swift.
+- Swift library only: no CLI, no maxed-mcp tool. Test: `swift test`. See AGENT.md.
